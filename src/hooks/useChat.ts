@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 
 export interface Message {
   id: string;
@@ -7,18 +7,32 @@ export interface Message {
   timestamp: Date;
 }
 
-const WEBHOOK_URL = 'http://localhost:5678/webhook-test/d2c346f7-7eb8-4640-9e0b-97ba2d21d2f8';
+const WEBHOOK_URL = 'http://localhost:5678/webhook/c3ca668f-6b06-4650-89ed-a94f2517623e';
+//const WEBHOOK_URL = 'http://localhost:5678/webhook-test/c3ca668f-6b06-4650-89ed-a94f2517623e';
+
+// Generate a persistent session ID for the user session
+const getSessionId = (): string => {
+  const existingSessionId = localStorage.getItem('chat-session-id');
+  if (existingSessionId) {
+    return existingSessionId;
+  }
+  
+  const newSessionId = `dashboard-chat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  localStorage.setItem('chat-session-id', newSessionId);
+  return newSessionId;
+};
 
 export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: '¡Hola! Soy tu asistente de análisis de datos. Puedo ayudarte a interpretar las métricas del dashboard. ¿En qué puedo asistirte?',
+      text: '¡Hola! Soy tu asistente de análisis inteligente. Tengo acceso a toda la información de usuarios y agencias almacenada en la base de datos. Puedo ayudarte a consultar datos específicos, generar reportes y analizar tendencias. ¿En qué puedo asistirte?',
       sender: 'ai',
       timestamp: new Date()
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const sessionId = useMemo(() => getSessionId(), []);
 
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
@@ -34,28 +48,50 @@ export const useChat = () => {
     setIsLoading(true);
 
     try {
+      const payload = {
+        message: userMessage.text,
+        timestamp: userMessage.timestamp.toISOString(),
+        context: 'dashboard-analytics',
+        source: 'users-dashboard',
+        sessionId: sessionId,
+        conversationHistory: messages.slice(-10) // Send last 10 messages for context
+      };
+
+      console.log('Sending to webhook:', payload);
+
       const response = await fetch(WEBHOOK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          message: userMessage.text,
-          timestamp: userMessage.timestamp.toISOString(),
-          context: 'dashboard-analytics',
-          source: 'users-dashboard'
-        })
+        body: JSON.stringify(payload)
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
+        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
       }
 
-      const data = await response.json();
+      const responseText = await response.text();
+      console.log('Raw response:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+        console.log('Parsed JSON response:', data);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        console.log('Treating as plain text response');
+        data = { response: responseText };
+      }
       
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: data.response || data.message || data.reply || 'Lo siento, no pude procesar tu consulta en este momento.',
+        text: data.response || data.message || data.reply || data.output || data.text || responseText || 'Lo siento, no pude procesar tu consulta en este momento.',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -78,10 +114,14 @@ export const useChat = () => {
   }, [isLoading]);
 
   const clearMessages = useCallback(() => {
+    // Generate a new session ID for new conversation
+    const newSessionId = `dashboard-chat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    localStorage.setItem('chat-session-id', newSessionId);
+    
     setMessages([
       {
         id: '1',
-        text: '¡Hola! Soy tu asistente de análisis de datos. Puedo ayudarte a interpretar las métricas del dashboard. ¿En qué puedo asistirte?',
+        text: '¡Hola! Soy tu asistente de análisis inteligente. Tengo acceso a toda la información de usuarios y agencias almacenada en la base de datos. Puedo ayudarte a consultar datos específicos, generar reportes y analizar tendencias. ¿En qué puedo asistirte?',
         sender: 'ai',
         timestamp: new Date()
       }

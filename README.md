@@ -84,6 +84,8 @@ Un dashboard interactivo para visualizar métricas de usuarios y agencias de una
    
    **Nota:** Las agencias se cargan desde datos reales predefinidos que incluyen información completa de todas las oficinas de la organización.
 
+   **Chat con IA:** El dashboard incluye un chat integrado que se conecta a un sistema de IA con embeddings para consultar información específica de la base de datos.
+
    **Opción B: Usar solo datos de ejemplo**
    En `src/config/index.ts`, cambia:
    ```typescript

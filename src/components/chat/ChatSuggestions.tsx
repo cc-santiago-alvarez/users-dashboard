@@ -9,32 +9,32 @@ interface ChatSuggestionsProps {
 
 const SUGGESTIONS = [
   {
-    text: "¿Cuántos usuarios activos tenemos?",
+    text: "¿Cuántos usuarios activos tenemos en total?",
     icon: Users,
     category: "usuarios"
   },
   {
-    text: "¿Cuál es la distribución por ciudades?",
+    text: "Muéstrame la distribución de usuarios por ciudades",
     icon: MapPin,
     category: "geografía"
   },
   {
-    text: "¿Qué agencias tienen más usuarios?",
+    text: "¿Cuáles son las agencias con más empleados?",
     icon: Building2,
     category: "organización"
   },
   {
-    text: "¿Cuál es el salario promedio?",
+    text: "¿Cuál es el salario promedio de los empleados?",
     icon: DollarSign,
     category: "compensación"
   },
   {
-    text: "¿Cómo va el crecimiento mensual?",
+    text: "Analiza las tendencias de crecimiento de usuarios",
     icon: TrendingUp,
     category: "tendencias"
   },
   {
-    text: "Muéstrame los KPIs principales",
+    text: "Resume los KPIs más importantes del dashboard",
     icon: BarChart3,
     category: "métricas"
   }

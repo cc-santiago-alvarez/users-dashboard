@@ -2,13 +2,17 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { MessageCircle, Send, X, Bot, User, RotateCcw } from 'lucide-react';
+import { MessageCircle, Send, X, Bot, User, RotateCcw, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChat, Message } from '@/hooks/useChat';
 import { ChatSuggestions } from './ChatSuggestions';
+import { WebhookTest } from './WebhookTest';
+import { SimpleWebhookTest } from './SimpleWebhookTest';
+import { LocalWebhookTest } from './LocalWebhookTest';
 
 export const ChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showTest, setShowTest] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const { messages, isLoading, sendMessage, clearMessages } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -91,6 +95,15 @@ export const ChatWidget: React.FC = () => {
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => setShowTest(!showTest)}
+                className="text-white hover:bg-green-700 h-8 w-8 p-0"
+                title="Test webhook"
+              >
+                <Settings className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={clearMessages}
                 className="text-white hover:bg-green-700 h-8 w-8 p-0"
                 title="Nuevo chat"
@@ -112,7 +125,15 @@ export const ChatWidget: React.FC = () => {
           <CardContent className="p-0 flex flex-col h-full">
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-900">
-              {messages.length <= 1 && (
+              {showTest && (
+                <div className="mb-4 space-y-4">
+                  <LocalWebhookTest />
+                  <SimpleWebhookTest />
+                  <WebhookTest />
+                </div>
+              )}
+              
+              {messages.length <= 1 && !showTest && (
                 <div className="mb-4">
                   <ChatSuggestions 
                     onSuggestionClick={handleSuggestionClick}
